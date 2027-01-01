@@ -1,0 +1,57 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Download OCR models
+        run: |
+          mkdir -p app/src/main/assets/tessdata
+          for lang in fas ara eng tur; do
+            echo "Downloading $lang.traineddata ..."
+            curl -fL --retry 3 --retry-delay 2 \
+              -o "app/src/main/assets/tessdata/$lang.traineddata" \
+              "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/$lang.traineddata" \
+              || { echo "Failed to download $lang"; exit 1; }
+          done
+          ls -lh app/src/main/assets/tessdata/
+
+      - name: Download experimental Sorani OCR model
+        run: |
+          git clone --depth 1 https://github.com/rojitarik/ckb-Central-Kurdish-files-for-Tesseract-engine.git /tmp/ckb \
+            && cp /tmp/ckb/ckb.traineddata app/src/main/assets/tessdata/ \
+            || echo "Sorani model not available, building without it"
+
+      - name: Download Vazirmatn font
+        run: |
+          mkdir -p app/src/main/res/font
+          curl -gfL --retry 3 -o app/src/main/res/font/vazirmatn.ttf \
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/vazirmatn/Vazirmatn%5Bwght%5D.ttf"
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: textyar-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

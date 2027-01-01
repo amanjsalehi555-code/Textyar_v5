@@ -1,0 +1,6 @@
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:fontFamily">@font/vazirmatn</item>
+        <item name="android:windowSplashScreenBackground">#050D1F</item>
+    </style>
+</resources>

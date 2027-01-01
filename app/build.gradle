@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'app.matn'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.matn'
+        minSdk 30
+        targetSdk 35
+        versionCode 9
+        versionName '5.4'
+    }
+
+    signingConfigs {
+        debug {
+            storeFile file('textyar.p12')
+            storeType 'pkcs12'
+            storePassword 'textyar53'
+            keyAlias 'textyar'
+            keyPassword 'textyar53'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'androidx.activity:activity-ktx:1.9.3'
+    implementation 'cz.adaptech.tesseract4android:tesseract4android:4.9.0'
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+}
